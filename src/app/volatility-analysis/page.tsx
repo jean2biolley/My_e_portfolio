@@ -141,7 +141,13 @@ export default function VolatilityAnalysisPage() {
         x: surface.x,
         y: surface.y,
         z: activeZ,
-        colorscale: "Plasma",
+        colorscale: [
+          [0, "#0d0887"],    // Dark Blue
+          [0.25, "#7e03a8"], // Purple
+          [0.5, "#cc4678"],  // Magenta/Pink
+          [0.75, "#f89441"], // Orange/Red
+          [1, "#f0f921"],    // Yellow
+        ],
         colorbar: {
           title: {
             text: isVega ? "Vega ($)" : "Implied Vol",
