@@ -136,20 +136,12 @@ export default function VolatilityAnalysisPage() {
       if (!isMounted || !container) return;
       const Plotly = PlotlyModule.default || PlotlyModule;
 
-      const colorscale: [number, string][] = [
-        [0, "#f5ebe1"],
-        [0.25, "#c59b76"],
-        [0.5, "#8c5c32"],
-        [0.75, "#5c3d20"],
-        [1, "#2a190b"],
-      ];
-
       const trace = {
         type: "surface" as const,
         x: surface.x,
         y: surface.y,
         z: activeZ,
-        colorscale,
+        colorscale: "Plasma",
         colorbar: {
           title: {
             text: isVega ? "Vega ($)" : "Implied Vol",
