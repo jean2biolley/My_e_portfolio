@@ -2,9 +2,15 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 from datetime import datetime, timezone
 import json
+import math
 import numpy as np
 import pandas as pd
 import yfinance as yf
+
+
+def norm_cdf(x: float) -> float:
+    """Standard normal cumulative distribution function using math.erf."""
+    return (1.0 + math.erf(x / math.sqrt(2.0))) / 2.0
 
 
 def calculate_bs_vega(S: float, K: np.ndarray, T: float, sigma: np.ndarray, r: float = 0.045) -> np.ndarray:
@@ -20,6 +26,45 @@ def calculate_bs_vega(S: float, K: np.ndarray, T: float, sigma: np.ndarray, r: f
     n_prime_d1 = (1.0 / np.sqrt(2.0 * np.pi)) * np.exp(-0.5 * d1 ** 2)
     vega = (S * n_prime_d1 * sqrt_T) / 100.0
     return vega
+
+
+def calculate_bs_greeks(
+    S: float, K: float, T: float, sigma: float, option_type: str = "call", r: float = 0.045
+) -> dict:
+    """
+    Calculate Black-Scholes Greeks (Delta, Gamma, Theta, Vega) for a single option.
+    """
+    T_safe = max(float(T), 1e-6)
+    sigma_safe = max(float(sigma), 1e-6)
+    sqrt_T = math.sqrt(T_safe)
+
+    d1 = (math.log(S / K) + (r + 0.5 * sigma_safe ** 2) * T_safe) / (sigma_safe * sqrt_T)
+    d2 = d1 - sigma_safe * sqrt_T
+
+    n_prime_d1 = (1.0 / math.sqrt(2.0 * math.pi)) * math.exp(-0.5 * d1 ** 2)
+
+    gamma = n_prime_d1 / (S * sigma_safe * sqrt_T)
+    vega = (S * n_prime_d1 * sqrt_T) / 100.0
+
+    if option_type == "put":
+        delta = norm_cdf(d1) - 1.0
+        theta = (
+            -(S * sigma_safe * n_prime_d1) / (2.0 * sqrt_T)
+            + r * K * math.exp(-r * T_safe) * norm_cdf(-d2)
+        ) / 365.0
+    else:
+        delta = norm_cdf(d1)
+        theta = (
+            -(S * sigma_safe * n_prime_d1) / (2.0 * sqrt_T)
+            - r * K * math.exp(-r * T_safe) * norm_cdf(d2)
+        ) / 365.0
+
+    return {
+        "delta": round(float(delta), 6),
+        "gamma": round(float(gamma), 6),
+        "theta": round(float(theta), 6),
+        "vega": round(float(vega), 6),
+    }
 
 
 def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> dict:
@@ -60,6 +105,7 @@ def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> d
     curves = []
     all_filtered_strikes = []
     smile_data = {}
+    atm_greeks = None
 
     for exp_str in selected_expirations:
         try:
@@ -87,6 +133,28 @@ def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> d
             df = df.groupby("strike", as_index=False)["impliedVolatility"].mean().sort_values("strike")
             strikes = df["strike"].to_numpy(dtype=float)
             ivs = df["impliedVolatility"].to_numpy(dtype=float)
+
+            # Identify the ATM option for the nearest available expiration date
+            if atm_greeks is None:
+                atm_idx = int(np.argmin(np.abs(strikes - last_price)))
+                atm_strike = float(strikes[atm_idx])
+                atm_iv = float(ivs[atm_idx])
+                greeks = calculate_bs_greeks(
+                    S=last_price,
+                    K=atm_strike,
+                    T=time_to_maturity,
+                    sigma=atm_iv,
+                    option_type=opt_type_clean,
+                    r=0.045,
+                )
+                atm_greeks = {
+                    "strike": round(atm_strike, 2),
+                    "expiration": exp_str,
+                    "delta": greeks["delta"],
+                    "gamma": greeks["gamma"],
+                    "theta": greeks["theta"],
+                    "vega": greeks["vega"],
+                }
 
             curves.append((float(round(time_to_maturity, 4)), strikes, ivs))
             all_filtered_strikes.extend(strikes.tolist())
@@ -142,6 +210,7 @@ def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> d
         "expectedReturn": round(expected_return, 6),
         "surface": surface_data,
         "smileData": smile_data,
+        "atmGreeks": atm_greeks,
         "x": x_list,
         "y": y_grid,
         "z": z_grid,

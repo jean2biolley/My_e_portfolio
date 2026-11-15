@@ -25,6 +25,15 @@ interface SmileSlice {
   impliedVolatilities: number[];
 }
 
+interface AtmGreeks {
+  strike: number;
+  expiration: string;
+  delta: number;
+  gamma: number;
+  theta: number;
+  vega: number;
+}
+
 interface VolatilityResponse {
   ticker?: string;
   optionType?: "call" | "put";
@@ -33,6 +42,7 @@ interface VolatilityResponse {
   expectedReturn: number;
   surface?: SurfaceData;
   smileData?: Record<string, SmileSlice>;
+  atmGreeks?: AtmGreeks;
   x?: number[];
   y?: number[];
   z?: number[][];
@@ -47,6 +57,7 @@ export default function VolatilityAnalysisPage() {
   const [activeOptionType, setActiveOptionType] = useState<"call" | "put">("call");
   const [surfaceView, setSurfaceView] = useState<"IV" | "Vega">("IV");
   const [selectedExpiration, setSelectedExpiration] = useState<string>("");
+  const [atmGreeks, setAtmGreeks] = useState<AtmGreeks | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<VolatilityResponse | null>(null);
@@ -81,6 +92,7 @@ export default function VolatilityAnalysisPage() {
       setData(result);
       setActiveTicker(result.ticker || cleanTicker);
       setActiveOptionType(result.optionType || selectedOptionType);
+      setAtmGreeks(result.atmGreeks || null);
       const expirations = result.smileData ? Object.keys(result.smileData) : [];
       setSelectedExpiration(expirations[0] || "");
     } catch (err: unknown) {
@@ -707,6 +719,88 @@ export default function VolatilityAnalysisPage() {
                     ref={smilePlotContainerRef}
                     className="w-full h-[420px] md:h-[480px]"
                   />
+                </div>
+              </>
+            )}
+
+            {/* ATM Greeks Summary Section */}
+            {atmGreeks && (
+              <>
+                <div className="border-t border-border/70 my-2" />
+
+                <div className="bg-white border border-foreground/10 rounded-sm shadow-sm p-6 md:p-8">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-border/60">
+                    <div>
+                      <h2 className="text-xl font-serif font-medium text-foreground">
+                        ATM Greeks (Strike: ${atmGreeks.strike.toFixed(2)} - Exp: {atmGreeks.expiration})
+                      </h2>
+                      <p className="text-xs text-foreground/60 mt-1">
+                        Black-Scholes sensitivities for the nearest-expiration at-the-money{" "}
+                        {activeOptionType} option (r = 4.5%).
+                      </p>
+                    </div>
+                    <span className="text-xs font-mono uppercase px-3 py-1 bg-muted border border-border rounded-sm text-accent font-semibold self-start sm:self-auto">
+                      {activeOptionType === "put" ? "Put Option" : "Call Option"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                    {/* Delta */}
+                    <div className="bg-muted/20 border border-border p-5 rounded-sm relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
+                      <div className="text-foreground/60 text-xs uppercase tracking-widest font-semibold mb-2">
+                        Delta (Δ)
+                      </div>
+                      <div className="text-2xl font-serif font-medium text-foreground font-mono">
+                        {atmGreeks.delta.toFixed(3)}
+                      </div>
+                      <p className="text-[11px] text-foreground/50 mt-1.5">
+                        ∂V / ∂S • Price sensitivity
+                      </p>
+                    </div>
+
+                    {/* Gamma */}
+                    <div className="bg-muted/20 border border-border p-5 rounded-sm relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
+                      <div className="text-foreground/60 text-xs uppercase tracking-widest font-semibold mb-2">
+                        Gamma (Γ)
+                      </div>
+                      <div className="text-2xl font-serif font-medium text-foreground font-mono">
+                        {atmGreeks.gamma.toFixed(3)}
+                      </div>
+                      <p className="text-[11px] text-foreground/50 mt-1.5">
+                        ∂²V / ∂S² • Delta convexity
+                      </p>
+                    </div>
+
+                    {/* Theta */}
+                    <div className="bg-muted/20 border border-border p-5 rounded-sm relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
+                      <div className="text-foreground/60 text-xs uppercase tracking-widest font-semibold mb-2">
+                        Theta (Θ)
+                      </div>
+                      <div className="text-2xl font-serif font-medium text-foreground font-mono">
+                        {atmGreeks.theta.toFixed(3)}
+                      </div>
+                      <p className="text-[11px] text-foreground/50 mt-1.5">
+                        ∂V / ∂t • Daily time decay ($)
+                      </p>
+                    </div>
+
+                    {/* Vega */}
+                    <div className="bg-muted/20 border border-border p-5 rounded-sm relative overflow-hidden">
+                      <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
+                      <div className="text-foreground/60 text-xs uppercase tracking-widest font-semibold mb-2">
+                        Vega (ν)
+                      </div>
+                      <div className="text-2xl font-serif font-medium text-foreground font-mono">
+                        {atmGreeks.vega.toFixed(3)}
+                      </div>
+                      <p className="text-[11px] text-foreground/50 mt-1.5">
+                        ∂V / ∂σ • Per 1% IV change ($)
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </>
             )}
