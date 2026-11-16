@@ -67,6 +67,42 @@ def calculate_bs_greeks(
     }
 
 
+def bs_option_price(S: float, K: float, T: float, sigma: float, option_type: str = "call", r: float = 0.045) -> float:
+    """Black-Scholes option price for a call or put."""
+    T_safe = max(float(T), 1e-6)
+    sigma_safe = max(float(sigma), 1e-6)
+    sqrt_T = math.sqrt(T_safe)
+    d1 = (math.log(S / K) + (r + 0.5 * sigma_safe ** 2) * T_safe) / (sigma_safe * sqrt_T)
+    d2 = d1 - sigma_safe * sqrt_T
+    if option_type == "put":
+        return K * math.exp(-r * T_safe) * norm_cdf(-d2) - S * norm_cdf(-d1)
+    return S * norm_cdf(d1) - K * math.exp(-r * T_safe) * norm_cdf(d2)
+
+
+def implied_vol_from_price(
+    target_price: float, S: float, K: float, T: float, option_type: str = "call", r: float = 0.045
+) -> float:
+    """Invert Black-Scholes via bisection to recover IV from lastPrice when markets are closed."""
+    if target_price <= 0 or T <= 0 or S <= 0 or K <= 0:
+        return float("nan")
+    disc_K = K * math.exp(-r * T)
+    intrinsic = max(0.0, S - disc_K) if option_type == "call" else max(0.0, disc_K - S)
+    if target_price <= intrinsic + 0.01:
+        return float("nan")
+    lo, hi = 0.01, 2.0
+    if bs_option_price(S, K, T, lo, option_type, r) > target_price:
+        return float("nan")
+    if bs_option_price(S, K, T, hi, option_type, r) < target_price:
+        return float("nan")
+    for _ in range(36):
+        mid = 0.5 * (lo + hi)
+        if bs_option_price(S, K, T, mid, option_type, r) > target_price:
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
 def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> dict:
     ticker_clean = ticker_symbol.strip().upper()
     if not ticker_clean:
@@ -99,7 +135,7 @@ def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> d
     if not expirations:
         raise ValueError(f"No listed options chains available for '{ticker_clean}'.")
 
-    selected_expirations = list(expirations[:10])
+    selected_expirations = list(expirations[:14])
     now_utc = datetime.now(timezone.utc)
 
     curves = []
@@ -108,12 +144,15 @@ def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> d
     atm_greeks = None
 
     for exp_str in selected_expirations:
+        if len(curves) >= 10:
+            break
         try:
             exp_dt = datetime.strptime(exp_str, "%Y-%m-%d").replace(
                 hour=21, minute=0, second=0, tzinfo=timezone.utc
             )
             time_to_maturity = (exp_dt - now_utc).total_seconds() / (365.25 * 86400.0)
-            if time_to_maturity <= 0:
+            # Skip ultra-short (< 5 days) expirations where 0DTE illiquidity distorts the surface
+            if time_to_maturity < (5.0 / 365.25):
                 continue
 
             opt = stock.option_chain(exp_str)
@@ -121,11 +160,45 @@ def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> d
             if options_df is None or options_df.empty:
                 continue
 
-            df = options_df[["strike", "impliedVolatility"]].dropna().copy()
+            cols = ["strike", "impliedVolatility"]
+            for extra_col in ("lastPrice", "bid", "ask"):
+                if extra_col in options_df.columns:
+                    cols.append(extra_col)
+            df = options_df[cols].dropna(subset=["strike", "impliedVolatility"]).copy()
+
+            # Filter out strikes too far from the spot price (+/- 20% around spot)
+            df = df[(df["strike"] >= last_price * 0.80) & (df["strike"] <= last_price * 1.20)]
+
+            # When US options markets are closed, Yahoo Finance zeroes out bid/ask and
+            # replaces impliedVolatility with off-hours placeholders (0.00001, 0.0625, 0.125, 0.25, 0.5).
+            # Recover true empirical IV from the last traded option price (lastPrice).
+            if "lastPrice" in df.columns and "bid" in df.columns and "ask" in df.columns:
+                recovered_ivs = []
+                for _, row in df.iterrows():
+                    bid_val = float(row["bid"]) if pd.notna(row["bid"]) else 0.0
+                    ask_val = float(row["ask"]) if pd.notna(row["ask"]) else 0.0
+                    last_opt_price = float(row["lastPrice"]) if pd.notna(row["lastPrice"]) else 0.0
+                    yf_iv = float(row["impliedVolatility"])
+                    if (bid_val <= 0.0 and ask_val <= 0.0) or yf_iv < 0.05:
+                        if last_opt_price < 0.05:
+                            recovered_ivs.append(float("nan"))
+                        else:
+                            calc_iv = implied_vol_from_price(
+                                last_opt_price,
+                                last_price,
+                                float(row["strike"]),
+                                time_to_maturity,
+                                opt_type_clean,
+                                r=0.045,
+                            )
+                            recovered_ivs.append(calc_iv)
+                    else:
+                        recovered_ivs.append(yf_iv)
+                df["impliedVolatility"] = recovered_ivs
+                df = df.dropna(subset=["impliedVolatility"])
+
             # Filter out penny/illiquid options (IV < 5% or > 120%)
             df = df[(df["impliedVolatility"] >= 0.05) & (df["impliedVolatility"] <= 1.20)]
-            # Filter out strikes too far from the spot price (+/- 30% around spot)
-            df = df[(df["strike"] >= last_price * 0.70) & (df["strike"] <= last_price * 1.30)]
 
             if len(df) < 3:
                 continue
@@ -174,8 +247,8 @@ def build_volatility_payload(ticker_symbol: str, option_type: str = "call") -> d
     # x: 1D array of Strike prices
     # y: 1D array of Maturities (Years)
     # z: 2D array (len(y) x len(x)) of Implied Volatilities
-    min_strike = float(np.percentile(all_filtered_strikes, 5))
-    max_strike = float(np.percentile(all_filtered_strikes, 95))
+    min_strike = float(np.percentile(all_filtered_strikes, 15))
+    max_strike = float(np.percentile(all_filtered_strikes, 85))
     if max_strike <= min_strike:
         min_strike = float(min(all_filtered_strikes))
         max_strike = float(max(all_filtered_strikes))
