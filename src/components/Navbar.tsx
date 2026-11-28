@@ -16,10 +16,10 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
   const navLinks = [
-    { name: "Home", href: "#home" },
-    { name: "Experience", href: "#experience" },
-    { name: "Core Competencies", href: "#skills" },
-    { name: "Journey", href: "#journey" },
+    { name: "Home", href: "/#home" },
+    { name: "Experience", href: "/#experience" },
+    { name: "Core Competencies", href: "/#skills" },
+    { name: "Journey", href: "/#journey" },
     { name: "CV", href: "https://jean2biolley.github.io/cv/cv_jeandebiolley.pdf", external: true },
   ];
   return (
@@ -27,7 +27,7 @@ export default function Navbar() {
       className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? "bg-white/90 backdrop-blur-md shadow-sm py-4" : "bg-transparent py-6"}`}
     >
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
-        <Link href="#home" className="text-xl font-serif font-bold text-foreground">
+        <Link href="/#home" className="text-xl font-serif font-bold text-foreground">
           JdB.
         </Link>
 
@@ -45,7 +45,7 @@ export default function Navbar() {
             </Link>
           ))}
           <Link
-            href="#contact"
+            href="/#contact"
             className="bg-black text-white px-6 py-2.5 text-sm font-medium hover:bg-black/80 transition-colors"
           >
             Get in touch
@@ -74,7 +74,7 @@ export default function Navbar() {
             </Link>
           ))}
           <Link
-            href="#contact"
+            href="/#contact"
             onClick={() => setIsMenuOpen(false)}
             className="bg-black text-white px-6 py-3 text-base font-medium text-center hover:bg-black/80 transition-colors mt-2"
           >

@@ -65,7 +65,7 @@ export default function Home() {
 
             <div className="grid md:grid-cols-2 gap-8 relative">
               {/* Card 1 */}
-              <div className="group bg-white p-10 border border-foreground/10 hover:border-foreground/30 transition-all duration-500 shadow-sm hover:shadow-xl rounded-sm flex flex-col justify-between h-full relative overflow-hidden">
+              <div className="order-1 group bg-white p-10 border border-foreground/10 hover:border-foreground/30 transition-all duration-500 shadow-sm hover:shadow-xl rounded-sm flex flex-col justify-between h-full relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1 h-0 bg-accent transition-all duration-500 group-hover:h-full" />
                 <div>
                   <h3 className="text-accent text-sm font-semibold tracking-wider uppercase mb-2">Alpha Capital Jr.</h3>
@@ -97,7 +97,7 @@ export default function Home() {
               </div>
 
               {/* Card 2 */}
-              <div className="group bg-white p-10 border border-foreground/10 hover:border-foreground/30 transition-all duration-500 shadow-sm hover:shadow-xl rounded-sm flex flex-col justify-between h-full relative overflow-hidden">
+              <div className="order-3 md:order-2 group bg-white p-10 border border-foreground/10 hover:border-foreground/30 transition-all duration-500 shadow-sm hover:shadow-xl rounded-sm flex flex-col justify-between h-full relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-0 h-1 bg-foreground transition-all duration-500 group-hover:w-full" />
                 <div>
                   <h3 className="text-foreground/60 text-sm font-semibold tracking-wider uppercase mb-2">Apis Asset Management</h3>
@@ -119,6 +119,41 @@ export default function Home() {
                   <span className="group-hover:text-accent transition-colors duration-300 inline-block group-hover:-translate-x-2"></span>
                 </div>
               </div>
+
+              {/* Card 3 — Directly Underneath Alpha Capital Jr. */}
+              <Link
+                href="/whatsapp"
+                className="order-2 md:order-3 group bg-white p-10 border border-foreground/10 hover:border-foreground/30 transition-all duration-500 shadow-sm hover:shadow-xl rounded-sm flex flex-col justify-between h-full relative overflow-hidden"
+              >
+                <div className="absolute top-0 left-0 w-1 h-0 bg-accent transition-all duration-500 group-hover:h-full" />
+                <div>
+                  <h3 className="text-foreground/60 text-sm font-semibold tracking-wider uppercase mb-2">
+                    AI &amp; Automation Project
+                  </h3>
+                  <h4 className="text-2xl font-serif font-medium mb-6 text-foreground drop-shadow-sm group-hover:translate-x-1 transition-transform">
+                    WhatsApp Project
+                  </h4>
+                  <ul className="space-y-4 text-foreground/75 text-base relative">
+                    <li className="flex items-start">
+                      <span className="mr-3 text-accent mt-1 opacity-70">❖</span>
+                      <span>
+                        Built a 100% local-first AI executive assistant on WhatsApp delivering automated 7 AM market, schedule &amp; weather briefings and 6 PM reminder catch-ups.
+                      </span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="mr-3 text-accent mt-1 opacity-70">❖</span>
+                      <span>
+                        Engineered multimodal unread voice-note transcription, Google Calendar conflict detection, and style-matched reply drafting via Node.js &amp; Gemini.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-12">
+                  <span className="w-full py-4 px-6 bg-accent text-white font-medium group-hover:bg-accent-hover transition-all duration-300 rounded-sm inline-flex justify-center items-center gap-2 shadow-sm group-hover:shadow-md">
+                    Explore WhatsApp Project <ArrowRight size={18} />
+                  </span>
+                </div>
+              </Link>
             </div>
           </div>
           {/* --- EXPERIENCE SECTION --- */}
