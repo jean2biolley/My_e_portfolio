@@ -725,7 +725,11 @@ export default function LePliProjectPage() {
                   </h3>
 
                   <p className="text-foreground/75 text-base leading-relaxed mb-6">
-                    Custom app for easy installation; On windows, after launching, you will get a warning "Microsoft Defender SmartScreen protected your PC"; just click on "More Info", then "Run anyway". I didn't pay the 20 euros to avoid this.
+                    Custom app for easy installation. On Windows, after
+                    launching, you will get a warning &quot;Microsoft Defender
+                    SmartScreen protected your PC&quot;; just click on
+                    &quot;More info&quot;, then &quot;Run anyway&quot;. I
+                    didn&apos;t pay the 20 euros to avoid this.
                   </p>
 
                   <ul className="space-y-3.5 text-foreground/75 text-sm mb-8">
@@ -735,7 +739,14 @@ export default function LePliProjectPage() {
                       </span>
                       <span>
                         1-click{" "}
-                        <span className="font-bold">QR code pairing</span>—no manual API keys in code.
+                        <code className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded-sm text-foreground">
+                          .exe
+                        </code>{" "}
+                        (Windows) &amp;{" "}
+                        <code className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded-sm text-foreground">
+                          .dmg
+                        </code>{" "}
+                        (macOS) installer — no terminal or Node.js required
                       </span>
                     </li>
                     <li className="flex items-start">
@@ -743,8 +754,8 @@ export default function LePliProjectPage() {
                         ❖
                       </span>
                       <span>
-                        No external servers; WhatsApp Business API backend runs
-                        locally on your machine.
+                        Visual dashboard for Calendar, Markets watchlist,
+                        personas, and briefing hours
                       </span>
                     </li>
                     <li className="flex items-start">
@@ -752,150 +763,48 @@ export default function LePliProjectPage() {
                         ❖
                       </span>
                       <span>
-                        5 interface languages (EN/FR/ES/PT/DE); all Persona
-                        tone-engines included.
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <span className="mr-3 text-accent mt-0.5 opacity-70">
-                        ❖
-                      </span>
-                      <span>
-                        Privacy-first: No read receipts, no message
-                        replication, no cloud storage of your conversations.
+                        Built-in live WhatsApp QR scanner &amp; silent menu-bar
+                        / system-tray runner
                       </span>
                     </li>
                   </ul>
-
-                  <div className="flex gap-3">
-                    <a
-                      href={WINDOWS_DOWNLOAD_URL}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent text-white font-semibold hover:bg-accent-hover transition-all duration-300 rounded-sm flex-1"
-                    >
-                      <Download size={18} /> Windows (64-bit)
-                    </a>
-                    <a
-                      href={MACOS_DOWNLOAD_URL}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white border-2 border-foreground/20 text-foreground font-semibold hover:border-foreground transition-all duration-300 rounded-sm flex-1"
-                    >
-                      <Download size={18} /> macOS
-                    </a>
-                  </div>
                 </div>
 
-                <div className="mt-10 pt-8 border-t border-border/50">
-                  <p className="text-xs text-foreground/50 font-mono uppercase tracking-wider">
-                    Technical Requirements
+                <div className="space-y-3">
+                  <a
+                    href={WINDOWS_DOWNLOAD_URL}
+                    className="w-full py-4 px-6 bg-accent text-white font-medium hover:bg-accent-hover transition-all duration-300 rounded-sm inline-flex justify-center items-center gap-2 shadow-sm hover:shadow-md"
+                  >
+                    Download for Windows (.exe) <ArrowRight size={18} />
+                  </a>
+                  <a
+                    href={MACOS_DOWNLOAD_URL}
+                    className="w-full py-4 px-6 bg-foreground text-white font-medium hover:bg-foreground/85 transition-all duration-300 rounded-sm inline-flex justify-center items-center gap-2 shadow-sm"
+                  >
+                    Download for macOS (.dmg) <ArrowRight size={18} />
+                  </a>
+                  <p className="pt-2 text-xs text-foreground/55 leading-relaxed">
+                    macOS tip: on first launch, Right-click{" "}
+                    <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded-sm text-foreground/80">
+                      Le Pli.app
+                    </code>{" "}
+                    → Open. Requires a free Google AI Studio Gemini key (guided
+                    inside the app).
                   </p>
-                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-foreground/75">
-                    <div>
-                      <span className="block text-foreground/50 text-[10px] uppercase tracking-wider mb-1">
-                        Hardware
-                      </span>
-                      Intel / AMD x64 or ARM64
-                    </div>
-                    <div>
-                      <span className="block text-foreground/50 text-[10px] uppercase tracking-wider mb-1">
-                        Software
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        Windows 10+ or macOS 11+
-                        <Lock size={10} />
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-foreground/50 text-[10px] uppercase tracking-wider mb-1">
-                        Prerequisites
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        WhatsApp Desktop App
-                        <Lock size={10} />
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-foreground/50 text-[10px] uppercase tracking-wider mb-1">
-                        License
-                      </span>
-                      Open-source MIT License
-                    </div>
-                  </div>
                 </div>
               </div>
-            </p>
+            </div>
 
-            <ul className="space-y-3.5 text-foreground/75 text-sm mb-8">
-              <li className="flex items-start">
-                <span className="mr-3 text-accent mt-0.5 opacity-70">
-                  ❖
-                </span>
-                <span>
-                  1-click{" "}
-                  <code className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded-sm text-foreground">
-                    .exe
-                  </code>{" "}
-                  (Windows) &amp;{" "}
-                  <code className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded-sm text-foreground">
-                    .dmg
-                  </code>{" "}
-                  (macOS) installer — no terminal or Node.js required
-                </span>
-              </li>
-              <li className="flex items-start">
-                <span className="mr-3 text-accent mt-0.5 opacity-70">
-                  ❖
-                </span>
-                <span>
-                  Visual dashboard for Calendar, Markets watchlist,
-                  personas, and briefing hours
-                </span>
-              </li>
-              <li className="flex items-start">
-                <span className="mr-3 text-accent mt-0.5 opacity-70">
-                  ❖
-                </span>
-                <span>
-                  Built-in live WhatsApp QR scanner &amp; silent menu-bar
-                  / system-tray runner
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-3">
-            <a
-              href={WINDOWS_DOWNLOAD_URL}
-              className="w-full py-4 px-6 bg-accent text-white font-medium hover:bg-accent-hover transition-all duration-300 rounded-sm inline-flex justify-center items-center gap-2 shadow-sm hover:shadow-md"
-            >
-              Download for Windows (.exe) <ArrowRight size={18} />
-            </a>
-            <a
-              href={MACOS_DOWNLOAD_URL}
-              className="w-full py-4 px-6 bg-foreground text-white font-medium hover:bg-foreground/85 transition-all duration-300 rounded-sm inline-flex justify-center items-center gap-2 shadow-sm"
-            >
-              Download for macOS (.dmg) <ArrowRight size={18} />
-            </a>
-            <p className="pt-2 text-xs text-foreground/55 leading-relaxed">
-              macOS tip: on first launch, Right-click{" "}
-              <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded-sm text-foreground/80">
-                Le Pli.app
-              </code>{" "}
-              → Open. Requires a free Google AI Studio Gemini key (guided
-              inside the app).
+            {/* Trademark Disclaimer */}
+            <p className="mt-16 pt-8 border-t border-border/60 text-center text-xs text-foreground/45 leading-relaxed">
+              Le Pli is an independent project and is not affiliated with,
+              endorsed by, or sponsored by WhatsApp LLC or Meta Platforms, Inc.
             </p>
           </div>
-        </div>
+        </section>
+      </main>
+
+      <Footer />
     </div>
-
-            {/* Trademark Disclaimer */ }
-  <p className="mt-16 pt-8 border-t border-border/60 text-center text-xs text-foreground/45 leading-relaxed">
-    Le Pli is an independent project and is not affiliated with,
-    endorsed by, or sponsored by WhatsApp LLC or Meta Platforms, Inc.
-  </p>
-          </div >
-        </section >
-      </main >
-
-    <Footer />
-    </div >
   );
 }
