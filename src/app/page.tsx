@@ -122,35 +122,35 @@ export default function Home() {
 
               {/* Card 3 — Directly Underneath Alpha Capital Jr. */}
               <Link
-                href="/whatsapp"
+                href="/le-pli"
                 className="order-2 md:order-3 group bg-white p-10 border border-foreground/10 hover:border-foreground/30 transition-all duration-500 shadow-sm hover:shadow-xl rounded-sm flex flex-col justify-between h-full relative overflow-hidden"
               >
                 <div className="absolute top-0 left-0 w-1 h-0 bg-accent transition-all duration-500 group-hover:h-full" />
                 <div>
                   <h3 className="text-foreground/60 text-sm font-semibold tracking-wider uppercase mb-2">
-                    AI &amp; Automation Project
+                    AI &amp; Automation Product
                   </h3>
                   <h4 className="text-2xl font-serif font-medium mb-6 text-foreground drop-shadow-sm group-hover:translate-x-1 transition-transform">
-                    WhatsApp Project
+                    Le Pli — Private Morning Dispatch
                   </h4>
                   <ul className="space-y-4 text-foreground/75 text-base relative">
                     <li className="flex items-start">
                       <span className="mr-3 text-accent mt-1 opacity-70">❖</span>
                       <span>
-                        Built a 100% local-first AI executive assistant on WhatsApp delivering automated 7 AM market, schedule &amp; weather briefings and 6 PM reminder catch-ups.
+                        Built a 100% local-first Mac &amp; Windows desktop assistant that delivers a personalized 7 AM market, calendar &amp; weather dispatch and 6 PM catch-up to your own WhatsApp.
                       </span>
                     </li>
                     <li className="flex items-start">
                       <span className="mr-3 text-accent mt-1 opacity-70">❖</span>
                       <span>
-                        Engineered multimodal unread voice-note transcription, Google Calendar conflict detection, and style-matched reply drafting via Node.js &amp; Gemini.
+                        Features three selectable AI chief-of-staff personas (Archie, Emma &amp; Arthur), multimodal voice-note transcription, and calendar-conflict-aware reply drafts.
                       </span>
                     </li>
                   </ul>
                 </div>
                 <div className="mt-12">
                   <span className="w-full py-4 px-6 bg-accent text-white font-medium group-hover:bg-accent-hover transition-all duration-300 rounded-sm inline-flex justify-center items-center gap-2 shadow-sm group-hover:shadow-md">
-                    Explore WhatsApp Project <ArrowRight size={18} />
+                    Explore Le Pli <ArrowRight size={18} />
                   </span>
                 </div>
               </Link>
